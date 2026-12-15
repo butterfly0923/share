@@ -325,12 +325,12 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
     </form>
     <div class="privacy">
       <label class="route"><select id="route" aria-label="读取方式">
-        <option value="auto">自动切换</option>
+        <option value="auto" selected>Microlink 优先</option>
+        <option value="micro">仅 Microlink</option>
         <option value="direct">仅直连</option>
-        <option value="jina">Jina Reader</option>
-        <option value="micro">Microlink</option>
+        <option value="jina">仅 Jina Reader</option>
       </select><svg class="icon"><use href="#next"/></svg></label>
-      <span id="routeHint">先直连小红书，受限或较慢时将公开链接发给 Jina 或 Microlink</span>
+      <span id="routeHint">先用 Microlink 读取公开链接，失败或较慢时尝试直连和 Jina</span>
     </div>
     <div id="status" role="status" aria-live="polite" hidden></div>
   </section>
@@ -366,7 +366,7 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
     <h3>一键保存全部会得到什么？</h3>
     <p>本页按笔记顺序在本机打包为 ZIP，包含能读取的图片、视频和封面。实况照片会拆成静态图和视频。手机支持多文件分享时，也可以直接分享文件。若微信限制下载，请在系统浏览器中打开本页。</p>
     <h3>为什么没有读到完整内容？</h3>
-    <p>自动模式先尝试直连小红书。浏览器限制跨域读取或连接慢时，会尝试 <a href="https://jina.ai/reader/" target="_blank" rel="noopener noreferrer">Jina Reader</a> 和 <a href="https://microlink.io/" target="_blank" rel="noopener noreferrer">Microlink</a>。这两项服务会收到公开笔记链接，可能缓存结果，且有使用次数限制。分享文案中的其他文字留在本机。请勿输入私人链接。</p>
+    <p>默认先用 <a href="https://microlink.io/" target="_blank" rel="noopener noreferrer">Microlink</a> 读取笔记。若读取失败、内容不完整或响应较慢，页面会依次尝试直连小红书和 <a href="https://jina.ai/reader/" target="_blank" rel="noopener noreferrer">Jina Reader</a>。使用第三方服务时，仅发送公开笔记链接，其余文案留在本机。服务可能缓存结果，也有使用次数限制。请勿输入私人链接。</p>
     <p>可在输入框下方选择「仅直连」或指定服务。若需要登录或链接过期，请先确认原帖能公开打开。</p>
     <h3>导入本地网页</h3>
     <p>可将笔记详情页的完整 HTML 源码粘贴到输入框，或用 Ctrl + S / ⌘ + S 保存网页后导入。源码只在本机解析，预览和保存仍需访问小红书的媒体地址。</p>
@@ -526,6 +526,14 @@ function parseNote(html, expectedId = '') {
 }
 
 const $ = id => document.getElementById(id);
+// Clean old versioned bookmarks without reloading the page.
+try{
+  const current=new URL(location.href);
+  if(current.searchParams.has('v')){
+    current.searchParams.delete('v');
+    history.replaceState(history.state,'',current.href);
+  }
+}catch{}
 const input = $('url');
 const types = {image:'图片',live:'实况照片',video:'视频'};
 const onWeChat = /MicroMessenger/i.test(navigator.userAgent);
@@ -666,7 +674,7 @@ async function resolveNote(){
     catch{clearResults();fail('无法显示这篇笔记的媒体，请重新解析或导入本地网页。',source);}
   }catch(e){
     if(job!==pageState.job) return;
-    const tip=$('route').value==='direct'?'浏览器可能不允许跨域读取，可切换为「自动切换」或导入网页。':
+    const tip=$('route').value==='direct'?'浏览器可能不允许跨域读取，可切换为「Microlink 优先」或导入网页。':
       '请确认笔记公开可见，尝试换网络或重新分享。';
     fail((e.detail||'未能读取笔记')+'。'+tip,source);
   }finally{
@@ -810,7 +818,7 @@ function render(note,source,route='本机导入'){
 
 const routeNames={direct:'小红书直连',jina:'Jina Reader',micro:'Microlink'};
 const hints={
-  auto:'先直连小红书，受限或较慢时将公开链接发给 Jina 或 Microlink',
+  auto:'先用 Microlink 读取公开链接，失败或较慢时尝试直连和 Jina',
   direct:'只访问小红书，浏览器可能限制跨域读取',
   jina:'仅将公开笔记链接发给 Jina Reader，其余文案留在本机',
   micro:'仅将公开笔记链接发给 Microlink，其余文案留在本机'
@@ -858,7 +866,7 @@ async function readRoute(key,source,signal){
 function readPublic(source,job){
   const selected=$('route').value;
   const auto=selected==='auto';
-  const keys=auto?['direct','jina','micro']:[selected];
+  const keys=auto?['micro','direct','jina']:[selected];
   const pending=new Map(), issues=new Map();
   return new Promise((resolve,reject)=>{
     let next=0, timer, best, finished=false;
