@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f9faff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://r.jina.ai https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; img-src data: blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; media-src blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://r.jina.ai https://api.microlink.io https://xhslink.com https://xhslink.cn https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; img-src data: blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; media-src blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>拾片 · 小红书笔记保存</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%235953eb'/%3E%3Cpath d='M8 26l8-10 7 7 5-5 5 8v4H8Z' fill='white'/%3E%3Ccircle cx='24' cy='12' r='3.5' fill='white'/%3E%3C/svg%3E">
 <style>
@@ -53,9 +53,13 @@ form:focus-within{border-color:#8980ff;box-shadow:0 16px 42px -16px #48409832,0 
 .secondary{background:#f1f1ff;color:#4c46d7}
 #submit{min-width:150px;font-size:16px;min-height:56px;gap:12px;border-radius:14px;background-image:linear-gradient(113deg,#7164ff66,transparent)}
 #submit .icon{transition:transform .18s}
-.privacy{font-size:13px;color:#777c96;margin-top:22px;display:flex;align-items:center;gap:6px;justify-content:center}
-.privacy a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c2c3d3}
-.privacy .icon{width:16px;height:16px}
+.privacy{font-size:13px;color:#71758c;margin-top:17px;display:flex;align-items:center;gap:10px;justify-content:center}
+.route{background:#eeefff;border-radius:9px;color:var(--accent);display:inline-flex;align-items:center;position:relative}
+.route select{color:inherit;font:inherit;font-weight:600;cursor:pointer;appearance:none;-webkit-appearance:none;border:none;background:transparent;padding:7px 25px 7px 10px;border-radius:9px;text-align:center}
+.route .icon{width:14px;height:14px;transform:rotate(90deg);position:absolute;right:7px}
+.route select:disabled{cursor:wait}
+.directions a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.directions p+p{margin-top:8px}
 footer{color:#7b7e94;padding:18px 0 max(24px,env(safe-area-inset-bottom));font-size:13px;border-top:1px solid #e6e7f2}
 footer .plain{font-size:13px;color:#696d87;gap:6px}
 footer .plain .icon{width:16px;height:16px}
@@ -75,6 +79,15 @@ footer .plain .icon{width:16px;height:16px}
 .has-results .privacy{margin-top:14px}
 #results{width:100%;text-align:left;margin-top:42px}
 .result-title{align-items:flex-end}
+.tools{display:flex;align-items:center;gap:22px}
+#saveAll{flex:none}
+.batch{text-align:center;padding-top:4px}
+.batch h3{font-size:17px;line-height:1.6}
+.batch progress{display:block;width:100%;height:10px;margin:18px 0 14px;border-radius:10px;accent-color:var(--accent);background:var(--wash);border:none;overflow:hidden}
+.batch progress::-webkit-progress-bar{background:var(--wash)}
+.batch progress::-webkit-progress-value{background:var(--accent);border-radius:10px}
+.batch-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;justify-content:center}
+.batch-actions button{flex:1}
 h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
 #summary{color:var(--muted);font-size:14px;margin-top:7px;overflow-wrap:anywhere}
 #original{gap:5px;color:var(--accent)}
@@ -146,8 +159,9 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
  #paste{background:transparent;gap:4px;padding:0 4px;min-width:40px;font-size:13px}
  #clear{width:30px;height:30px}
  #submit{width:100%;min-height:48px;border-radius:12px;font-size:15px}
- .privacy{margin:17px auto 0;font-size:11.5px;gap:4px;text-wrap:balance}
- .privacy .icon{width:14px;height:14px}
+ .privacy{margin:12px auto 0;font-size:12px;gap:8px;text-wrap:balance}
+ #routeHint{text-align:left;line-height:1.6}
+ .route select{height:36px}
  footer,footer .plain{font-size:12px}
  footer{gap:6px;padding:12px 0 max(16px,env(safe-area-inset-bottom))}
  #results{margin-top:30px}
@@ -162,12 +176,16 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
  .viewer-controls{gap:8px}
  .hint{font-size:13px}
  .modal-head h2{font-size:17px}
- .result-title{gap:8px}
+ .result-title{gap:12px;flex-direction:column;align-items:stretch}
+ .tools{justify-content:space-between;flex-direction:row-reverse;gap:8px}
+ #saveAll{flex:1;min-height:44px;font-size:14px}
+ #original{padding:0 8px}
+ .batch-actions button:not(.plain){min-width:120px;font-size:14px;padding-inline:12px}
+ .batch-actions .plain{width:100%;flex-basis:100%}
 }
 @media(max-width:410px){
  .lead{display:none}
  #paste .icon{display:none}
- .privacy .icon{display:none}
 }
 @media(max-width:360px){
  #intro p span{display:block}
@@ -176,7 +194,7 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
  .access{margin-top:19px}
  .entry input::placeholder{font-size:12px}
  .entry{gap:4px}
- .privacy{font-size:10.5px}
+ .privacy{font-size:11px}
  footer,footer .plain{font-size:11px}
 }
 @media(max-height:620px) and (min-width:651px){
@@ -305,11 +323,24 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
       </div>
       <button id="submit" class="primary" type="submit"><span>解析笔记</span><svg class="icon"><use href="#arrow"/></svg></button>
     </form>
-    <p class="privacy"><svg class="icon"><use href="#shield"/></svg><span>仅将公开笔记链接发送至 <a target="_blank" rel="noopener noreferrer" href="https://jina.ai/reader/">Jina Reader</a>，其余文案留在本机</span></p>
+    <div class="privacy">
+      <label class="route"><select id="route" aria-label="读取方式">
+        <option value="auto">自动切换</option>
+        <option value="direct">仅直连</option>
+        <option value="jina">Jina Reader</option>
+        <option value="micro">Microlink</option>
+      </select><svg class="icon"><use href="#next"/></svg></label>
+      <span id="routeHint">先直连小红书，受限或较慢时将公开链接发给 Jina 或 Microlink</span>
+    </div>
     <div id="status" role="status" aria-live="polite" hidden></div>
   </section>
   <section id="results" aria-label="笔记内容" hidden>
-    <div class="result-title"><div><h2 id="title"></h2><p id="summary"></p></div><a class="plain" id="original" target="_blank" rel="noopener noreferrer">查看原帖<svg class="icon"><use href="#external"/></svg></a></div>
+    <div class="result-title">
+      <div><h2 id="title"></h2><p id="summary"></p></div>
+      <div class="tools"><a class="plain" id="original" target="_blank" rel="noopener noreferrer">查看原帖<svg class="icon"><use href="#external"/></svg></a>
+        <button class="primary" id="saveAll" type="button"><svg class="icon"><use href="#download"/></svg>一键保存全部</button>
+      </div>
+    </div>
     <div id="notice" hidden></div>
     <div id="gallery"></div>
   </section>
@@ -332,10 +363,13 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
     <p>在小红书笔记中点「分享」→「复制链接」。粘贴整段文案，点「解析笔记」。每次读取一篇，链接需公开可访问。</p>
     <h3>如何保存到相册？</h3>
     <p>在电脑上点「保存到本地」。在微信里可以长按大图保存。视频可尝试系统分享或在手机浏览器中打开下载。实况照片的静态图和动态视频分别保存。</p>
+    <h3>一键保存全部会得到什么？</h3>
+    <p>本页按笔记顺序在本机打包为 ZIP，包含能读取的图片、视频和封面。实况照片会拆成静态图和视频。手机支持多文件分享时，也可以直接分享文件。若微信限制下载，请在系统浏览器中打开本页。</p>
     <h3>为什么没有读到完整内容？</h3>
-    <p>本页通过 Jina Reader 获取公开网页，服务可能缓存链接。请勿输入私人链接。若链接过期、需要登录或服务繁忙，可重新复制分享链接，或导入网页。</p>
+    <p>自动模式先尝试直连小红书。浏览器限制跨域读取或连接慢时，会尝试 <a href="https://jina.ai/reader/" target="_blank" rel="noopener noreferrer">Jina Reader</a> 和 <a href="https://microlink.io/" target="_blank" rel="noopener noreferrer">Microlink</a>。这两项服务会收到公开笔记链接，可能缓存结果，且有使用次数限制。分享文案中的其他文字留在本机。请勿输入私人链接。</p>
+    <p>可在输入框下方选择「仅直连」或指定服务。若需要登录或链接过期，请先确认原帖能公开打开。</p>
     <h3>导入本地网页</h3>
-    <p>在电脑浏览器打开笔记，用 Ctrl + S 或 ⌘ + S 保存为 HTML，再选择该文件。本页只在本机读取文件，预览和保存仍需访问小红书的媒体地址。</p>
+    <p>可将笔记详情页的完整 HTML 源码粘贴到输入框，或用 Ctrl + S / ⌘ + S 保存网页后导入。源码只在本机解析，预览和保存仍需访问小红书的媒体地址。</p>
     <button class="secondary" type="button" data-import>选择 HTML 文件</button>
   </div>
 </template>
@@ -540,13 +574,13 @@ function statusMessage(msg='',error=false){
 function extractLink(text){
   // Keep just the public note URL. Drop attribution, tracking and surrounding text.
   const clean=text.replace(/\\([:/])/g,'$1').replace(/&amp;/gi,'&').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/https?:\/\//ig,' https://');
-  const links=clean.matchAll(/(?:^|[^a-z0-9./@_-])((?:https?:\/\/)?(?:(?:www\.)?xhslink\.com|(?:(?:www|m|app|www1|edith)\.)?(?:xiaohongshu|rednote)\.com)\/[a-z0-9\/?=._~&%+:#@-]+)/ig);
+  const links=clean.matchAll(/(?:^|[^a-z0-9./@_-])((?:https?:\/\/)?(?:(?:www\.)?xhslink\.(?:com|cn)|(?:(?:www|m|app|www1|edith)\.)?(?:xiaohongshu|rednote)\.com)\/[a-z0-9\/?=._~&%+:#@-]+)/ig);
   for(const [,part] of links){
     try{
       const u=new URL(/^https?:/i.test(part)?part:'https://'+part);
-      if (u.host.endsWith('xhslink.com')){
+      if (/^(?:www\.)?xhslink\.(com|cn)$/.test(u.hostname)){
         const short=u.pathname.match(/^(\/(?:[a-z]\/)?[a-z0-9_-]{4,80})\/?[.~]*$/i);
-        if(short) return {url:'https://xhslink.com'+short[1],id:''};
+        if(short) return {url:'https://'+u.hostname.replace(/^www\./,'')+short[1],id:''};
         continue;
       }
       const found=u.pathname.match(/^\/(explore|discovery\/item|note|user\/profile\/[a-f0-9]{24})\/([a-f0-9]{24})\/?\.?$/i);
@@ -571,6 +605,7 @@ function syncInput(){
 function cancelJob(){
   pageState.job?.abort();
   pageState.job=null;
+  $('route').disabled=false;
   document.body.classList.remove('loading');
   $('submit').querySelector('span').textContent='解析笔记';
 }
@@ -606,31 +641,15 @@ function fail(msg,source){
 function startJob(msg){
   clearResults();
   const job=pageState.job=new AbortController();
+  $('route').disabled=true;
   document.body.classList.add('loading');
   $('submit').querySelector('span').textContent='取消解析';
   statusMessage(msg);
   return job;
 }
-async function readPublic(source,job){
-  const headers={'X-Respond-With':'html','X-Engine':'direct'};
-  if (pageState.lastURL===source.url)headers['X-No-Cache']='true';
-  pageState.lastURL=source.url;
-  const r=await fetch('https://r.jina.ai/'+source.url,{
-    headers,signal:job.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'
-  });
-  if (!r.ok) {
-    if(r.status===429) throw Error('busy');
-    if(r.status===403 || r.status===401 || r.status===451) throw Error('blocked');
-    throw Error('network');
-  }
-  if (+r.headers.get('content-length')>12000000) throw Error('large');
-  const html=await r.text();
-  if (html.length>12000000) throw Error('large');
-  try{return parseNote(html,source.id);}
-  catch{throw Error('format');}
-}
 async function resolveNote(){
   if (pageState.job) {cancelJob(); statusMessage(); return;}
+  if (trySource(input.value)) return;
   const source=extractLink(input.value);
   if (!source) {
     clearResults();
@@ -639,29 +658,31 @@ async function resolveNote(){
   }
   input.value=source.url; input.scrollLeft=0; input.blur(); syncInput();
   const job=startJob('正在读取公开笔记…');
-  const timer=setTimeout(()=>job.abort(),25000);
-  const slow=setTimeout(()=>{ if(job===pageState.job) statusMessage('仍在等待笔记页面，可以取消后重试。'); },8000);
   try{
-    const note=await readPublic(source,job);
+    const {note,route}=await readPublic(source,job);
     if(job!==pageState.job) return;
-    if(!note.items.length) {
-      fail('没有读到公开媒体。请确认原帖可直接查看，并尝试重新复制分享链接。',source); return;
-    }
-    try{render(note,source.url);}
+    pageState.lastURL=source.url;
+    try{render(note,source.url,route);}
     catch{clearResults();fail('无法显示这篇笔记的媒体，请重新解析或导入本地网页。',source);}
   }catch(e){
     if(job!==pageState.job) return;
-    fail(job.signal.aborted?'读取超时，请稍后重试。':({
-      busy:'读取服务暂时繁忙，请稍后再试。',
-      format:'笔记页面格式暂时无法识别，请尝试导入本地网页。',
-      blocked:'读取服务暂时无法访问这篇笔记。请检查原帖，或导入已保存的网页。',
-      large:'这个页面过大，暂时无法解析。'
-    })[e.message]||'暂时无法连接读取服务。请检查网络后重试，或在系统浏览器中打开。',source);
+    const tip=$('route').value==='direct'?'浏览器可能不允许跨域读取，可切换为「自动切换」或导入网页。':
+      '请确认笔记公开可见，尝试换网络或重新分享。';
+    fail((e.detail||'未能读取笔记')+'。'+tip,source);
   }finally{
-    clearTimeout(timer); clearTimeout(slow);
     if(job===pageState.job) cancelJob();
   }
 }
+function trySource(value){
+  if(!/<(?:!doctype\s+html|html\b|head\b|script\b|meta\b)|__INITIAL_STATE__\s*=/i.test(value))return false;
+  input.value='';syncInput();input.blur();
+  importFile(new Blob([value],{type:'text/html'}));
+  return true;
+}
+input.addEventListener('paste',e=>{
+  const s=e.clipboardData?.getData('text/plain');
+  if(s && trySource(s))e.preventDefault();
+});
 function chooseFile(){closeModal(); $('fileInput').click();}
 async function importFile(file){
   if(!file)return;
@@ -686,6 +707,7 @@ $('paste').onclick=async()=>{
   try{
     const s=await navigator.clipboard.readText();
     if(!s.trim())throw Error();
+    if(trySource(s))return;
     clearResults(); input.value=s.slice(0,12000); syncInput(); input.focus();
   }catch{
     input.focus(); toast(onWeChat||onApple||matchMedia('(pointer:coarse)').matches?'请长按输入框，选择「粘贴」':'请在输入框中使用 Ctrl + V 或 ⌘ + V 粘贴');
@@ -734,7 +756,7 @@ function createMedia(item,video,i,info,full=false){
   node.src=urls[0];
   return node;
 }
-function render(note,source){
+function render(note,source,route='本机导入'){
   statusMessage();pageState.note=note;
   pageState.downloads=new AbortController();
   document.body.classList.add('has-results');
@@ -744,13 +766,13 @@ function render(note,source){
     const count=note.items.filter(it=>it.kind===key).length;
     if(count)counts.push(count+(key==='video'?' 个':' 张')+label);
   }
-  $('summary').textContent=[note.author,counts.join(' · ')].filter(Boolean).join('  ·  ');
+  $('summary').textContent=[note.author,counts.join(' · '),route].filter(Boolean).join(' · ');
   $('original').hidden=!source;
   if(source)$('original').href=source;
   const alerts=[];
   if(note.partial)alerts.push('仅读到网页的分享预览，内容可能不完整。');
   if(note.items.some(x=>x.kind==='live'&&x.videos.length))alerts.push('实况照片可分别保存为视频和静态图。');
-  if(onWeChat)alerts.push('微信里可长按图片保存。视频下载受限时，请用系统浏览器打开。');
+  if(onWeChat)alerts.push('微信里可长按图片保存。若下载受限，请用系统浏览器打开。');
   $('notice').className=note.partial?'partial':'';
   $('notice').hidden=!alerts.length;$('notice').textContent=alerts.join(' ');
   $('gallery').className=note.items.some(x=>x.height>=x.width)?'portrait':'';
@@ -784,6 +806,115 @@ function render(note,source){
   });
   $('gallery').replaceChildren(cards);$('results').hidden=false;
   window.scrollTo(0,0);
+}
+
+const routeNames={direct:'小红书直连',jina:'Jina Reader',micro:'Microlink'};
+const hints={
+  auto:'先直连小红书，受限或较慢时将公开链接发给 Jina 或 Microlink',
+  direct:'只访问小红书，浏览器可能限制跨域读取',
+  jina:'仅将公开笔记链接发给 Jina Reader，其余文案留在本机',
+  micro:'仅将公开笔记链接发给 Microlink，其余文案留在本机'
+};
+function updateRoute(){
+  $('routeHint').textContent=hints[$('route').value];
+  if(!pageState.job)statusMessage();
+}
+$('route').onchange=updateRoute;
+updateRoute();
+
+async function readRoute(key,source,signal){
+  const options={signal,credentials:'omit',referrerPolicy:'no-referrer'};
+  let url=source.url;
+  if(key==='jina'){
+    // Normal form encoding avoids a custom-header preflight on mobile.
+    url='https://r.jina.ai/';
+    options.method='POST';
+    options.body=new URLSearchParams({url:source.url,respondWith:'html',engine:'direct'});
+    if(pageState.lastURL===source.url)options.body.set('noCache','true');
+  }else if(key==='micro'){
+    url='https://api.microlink.io/?'+new URLSearchParams({
+      url:source.url,meta:'false',javascript:'false','data.source.selector':'html','data.source.attr':'html'
+    });
+  }
+  const r=await fetch(url,options);
+  if(!r.ok) throw Error(r.status===429?'已限流':r.status===403||r.status===401||r.status===451?'访问受限':'HTTP '+r.status);
+  if(+r.headers.get('content-length')>12000000)throw Error('网页过大');
+  let html=await r.text();
+  if(html.length>12000000)throw Error('网页过大');
+  if(key==='micro'){
+    let result;
+    try{result=JSON.parse(html);}catch{throw Error('响应格式异常');}
+    html=result?.data?.source;
+  }
+  if(typeof html!=='string'||!html)throw Error('未取得网页');
+  let note;
+  try{note=parseNote(html,source.id);}catch{throw Error('无法解析网页');}
+  if(!note.items.length)throw Error('没读到公开媒体');
+  return note;
+}
+
+// Begin the next route on failure or a slow response. Keep the earlier request
+// alive until a complete result wins. An explicit route never contacts the others.
+function readPublic(source,job){
+  const selected=$('route').value;
+  const auto=selected==='auto';
+  const keys=auto?['direct','jina','micro']:[selected];
+  const pending=new Map(), issues=new Map();
+  return new Promise((resolve,reject)=>{
+    let next=0, timer, best, finished=false;
+    function finish(result){
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      job.signal.removeEventListener('abort',cancel);
+      for(const controller of pending.values())controller.abort();
+      if(result)resolve(result);
+      else {
+        const detail=keys.filter(k=>issues.has(k)).map(k=>routeNames[k]+' '+issues.get(k)).join('，');
+        reject(Object.assign(Error('read failed'),{detail}));
+      }
+    }
+    const cancel=()=>finish(null);
+    job.signal.addEventListener('abort',cancel,{once:true});
+    const announce=()=>{
+      if(job!==pageState.job||finished)return;
+      const names=Array.from(pending.keys(),k=>routeNames[k]);
+      const message=names.length>1?'正在同时尝试 '+names.join(' 和 '):'正在通过 '+names.join('')+' 读取笔记';
+      statusMessage(message+'…');
+    };
+    async function start(){
+      if(finished||next>=keys.length)return;
+      const key=keys[next++];
+      const c=new AbortController();
+      pending.set(key,c);
+      const timeout=setTimeout(()=>c.abort(),auto&&key==='direct'?5000:18000);
+      if(next<keys.length)timer=setTimeout(start,key==='direct'?1200:5800);
+      announce();
+      try{
+        const note=await readRoute(key,source,c.signal);
+        if(finished)return;
+        const result={note,route:routeNames[key]};
+        if(!note.partial){finish(result);return;}
+        if(!best||best.note.items.length<note.items.length)best=result;
+      }catch(e){
+        if(finished)return;
+        const reason=c.signal.aborted?'超时':e instanceof TypeError?
+          (key==='direct'?'未能跨域读取':'连接失败'):e.message;
+        issues.set(key,reason);
+      }finally{
+        clearTimeout(timeout);
+        pending.delete(key);
+        if(!finished){
+          if(!pending.size){
+            clearTimeout(timer);
+            if(next<keys.length)start();
+            else finish(best);
+          }else announce();
+        }
+      }
+    }
+    start();
+  });
 }
 
 function showModal(title,wide=false){
@@ -837,8 +968,11 @@ function viewer(i,video,saving=false,manual=false){
   frame.append(createMedia(item,video,i,null,true));
   const controls=el('div','viewer-controls');
   const hint=el('p','hint');
-  const url=mediaSources(item,video)[0];
-  const openOriginal=()=>anchor('',video?'打开源视频':'打开原图',url);
+  const openOriginal=()=>{
+    const a=anchor('',video?'打开源视频':'打开原图',mediaSources(item,video)[0]);
+    a.onclick=()=>{a.href=mediaSources(item,video)[0];};
+    return a;
+  };
   const move=(n)=>{
     const dest=(i+n+count)%count;
     viewer(dest,!!note.items[dest].videos.length);
@@ -870,8 +1004,7 @@ function viewer(i,video,saving=false,manual=false){
       const file=await getFile(note,i,video,modal.signal,loading);
       if(modal.signal.aborted)return;
       controls.replaceChildren();
-      let canShare=false;
-      try{canShare=!!navigator.share && !!navigator.canShare?.({files:[file]});}catch{}
+      const canShare=canSendFiles([file]);
       if(canShare){
         controls.append(button('primary','系统分享','',async()=>{
           try{await navigator.share({files:[file]});}
@@ -906,10 +1039,13 @@ function formatFromHeader(bytes,video){
   }
   throw Error('unknown media');
 }
+function baseFilename(note){
+  return Array.from(note.title||note.id||'小红书笔记').slice(0,48).join('').replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'_').trim()||'小红书笔记';
+}
 async function getFile(note,i,video,signal,progress){
   const item=note.items[i];
   const label=item.kind==='live'?(video?'实况视频':'静态图'):(video?'视频':item.kind==='video'?'封面':'图片');
-  const base=(note.title||note.id||'小红书笔记').slice(0,54).replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'_').trim();
+  const base=baseFilename(note);
   for(const url of mediaSources(item,video)){
     if(signal.aborted)break;
     const controller=new AbortController(), abort=()=>controller.abort();
@@ -921,16 +1057,20 @@ async function getFile(note,i,video,signal,progress){
       const size=Number(r.headers.get('content-length')||0);
       let blob;
       if(r.body?.getReader){
-        const reader=r.body.getReader(),chunks=[];
-        let total=0;
+        const reader=r.body.getReader(),chunks=[],parts=[];
+        let total=0,buffered=0;
         while(true){
           clearTimeout(timeout);timeout=setTimeout(abort,30000);
           const {done,value}=await reader.read();
           if(done)break;
-          chunks.push(value);total+=value.byteLength;
+          chunks.push(value);total+=value.byteLength;buffered+=value.byteLength;
+          if(buffered>=4*1024*1024){
+            parts.push(new Blob(chunks));chunks.length=0;buffered=0;
+          }
           if(size>1048576)progress.textContent='下载中 '+Math.min(99,Math.floor(total/size*100))+'%';
         }
-        blob=new Blob(chunks);
+        if(chunks.length)parts.push(new Blob(chunks));
+        blob=new Blob(parts);
       }else{
         clearTimeout(timeout);timeout=setTimeout(abort,180000);
         blob=await r.blob();
@@ -965,6 +1105,212 @@ async function saveItem(i,video,b){
     if(b.isConnected && pageState.note===note && pageState.modal===modal)viewer(i,video,true,true);
   }finally{b.disabled=false;b.replaceChildren(...previous);}
 }
+
+// ZIP32, UTF-8 names, STORE. Read bounded slices for CRC, reuse each original File in the output.
+async function makeZip(files, onProgress, signal) {
+  function checkAbort() {
+    if (signal?.aborted) throw new DOMException('已取消打包', 'AbortError');
+  }
+  checkAbort();
+  if (files.length > 65535) throw new Error('ZIP 文件数不能超过 65535 个，请分批保存。');
+  const encoder = new TextEncoder();
+  let total = 0, archiveSize = 22;
+  const entries = files.map(file => {
+    if (!file.name || /[\\/\0]/.test(file.name) || /^\.{1,2}$/.test(file.name))
+      throw new Error('压缩包中有无效的文件名。');
+    const name = encoder.encode(file.name);
+    if (name.length > 65535) throw new Error('文件名过长，无法打包。');
+    if (!Number.isSafeInteger(file.size) || file.size < 0) throw new Error('无法确定文件大小。');
+    total += file.size;
+    archiveSize += 30 + 46 + name.length * 2 + file.size;
+    if (archiveSize > 0xffffffff) throw new Error('压缩包超过 ZIP32 的 4 GB 上限，请分批保存。');
+    return {file,name};
+  });
+
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let x = i;
+    for (let k = 0; k < 8; k++) x = (x >>> 1) ^ ((x & 1) ? 0xedb88320 : 0);
+    table[i] = x;
+  }
+  const parts = [], directory = [];
+  const chunk = 1024 * 1024;
+  let offset = 0, done = 0, lastYield = Date.now();
+  onProgress?.(0);
+  for (const {file,name} of entries) {
+    checkAbort();
+    let crc = 0xffffffff;
+    for (let pos = 0; pos < file.size; pos += chunk) {
+      checkAbort();
+      const bytes = new Uint8Array(await file.slice(pos, pos + chunk).arrayBuffer());
+      checkAbort();
+      for (let j = 0; j < bytes.length; j++) crc = table[(crc ^ bytes[j]) & 255] ^ (crc >>> 8);
+      done += bytes.length;
+      if (done < total) onProgress?.(done / total);
+      if (Date.now() - lastYield > 40) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        lastYield = Date.now();
+      }
+    }
+    const date = new Date(file.lastModified);
+    const year = Math.min(2107, Math.max(1980, date.getFullYear()));
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(10, date.getHours() << 11 | date.getMinutes() << 5 | date.getSeconds() >> 1, true);
+    local.setUint16(12, (year - 1980) << 9 | (date.getMonth() + 1) << 5 | date.getDate(), true);
+    local.setUint32(14, crc ^ 0xffffffff, true);
+    local.setUint32(18, file.size, true);
+    local.setUint32(22, file.size, true);
+    local.setUint16(26, name.length, true);
+    parts.push(local.buffer, name, file);
+
+    const central = new DataView(new ArrayBuffer(46));
+    central.setUint32(0, 0x02014b50, true);
+    central.setUint16(4, 20, true);
+    new Uint8Array(central.buffer, 6, 26).set(new Uint8Array(local.buffer, 4));
+    central.setUint32(42, offset, true);
+    directory.push(central.buffer, name);
+    offset += 30 + name.length + file.size;
+  }
+  checkAbort();
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, entries.length, true);
+  end.setUint16(10, entries.length, true);
+  end.setUint32(12, archiveSize - 22 - offset, true);
+  end.setUint32(16, offset, true);
+  const zip = new Blob(parts.concat(directory, end.buffer), {type:'application/zip'});
+  onProgress?.(1);
+  return zip;
+}
+
+function batchEntries(note){
+  const entries=[];
+  note.items.forEach((item,i)=>{
+    const add=(video,label)=>entries.push({i,video,label:indexText(i)+' '+label});
+    if(item.images.length)add(false,item.kind==='video'?'封面':item.kind==='live'?'静态图':'图片');
+    if(item.videos.length)add(true,item.kind==='live'?'实况视频':'视频');
+  });
+  return entries;
+}
+function canSendFiles(files){
+  try{return !!navigator.share&&!!navigator.canShare?.({files});}catch{return false;}
+}
+function shareButton(files,label){
+  return button('primary',label,'',async()=>{
+    try{await navigator.share({files});}
+    catch(e){if(e.name!=='AbortError')toast('系统无法分享这些文件，请尝试下载 ZIP。');}
+  });
+}
+function saveAll(){
+  const note=pageState.note;
+  if(!note||pageState.modal)return;
+  const modal=showModal('一键保存全部');
+  const entries=batchEntries(note);
+  const phone=onApple||onWeChat||matchMedia('(pointer:coarse)').matches;
+  const zone=el('section','batch');
+  const title=el('h3'),desc=el('p','hint'),bar=el('progress'),actions=el('div','batch-actions');
+  title.setAttribute('role','status');bar.setAttribute('aria-label','批量保存进度');bar.max=1;
+  zone.append(title,bar,desc,actions);
+  $('content').append(zone);
+  const signal=modal.signal;
+  const unavailable=note.items.flatMap((it,i)=>it.kind!=='image'&&!it.videos.length?[indexText(i)+' 仅有静态图']:[]);
+  const warning=[note.partial?'网页只提供了部分内容。':'',unavailable.length?unavailable.join('、')+'。':''].join('');
+  const completed=()=>entries.filter(e=>e.file).length;
+  function active(){
+    bar.hidden=false;
+    actions.replaceChildren(button('secondary','取消','',closeModal));
+  }
+  function showFiles(files,zip,failed){
+    bar.hidden=true;
+    const mobileShare=phone&&canSendFiles(files);
+    const hint=[];
+    const totalMB=(zip.size/1048576).toFixed(1);
+    title.textContent=failed.length?'已打包 '+files.length+' / '+entries.length+' 个文件':'已打包 '+files.length+' 个文件 · '+totalMB+' MB';
+    if(failed.length)hint.push('下载失败的项目有 '+failed.map(e=>e.label).join('、')+'。可重试或先保存已完成的文件。');
+    if(warning)hint.push(warning);
+    const autoDownload=!phone&&!failed.length;
+    if(mobileShare)hint.push('点「分享全部文件」，在系统菜单中选择保存位置。');
+    if(onWeChat)hint.push('若微信无法下载，先复制笔记链接，点右上角「…」在浏览器打开，再粘贴解析。');
+    else if(phone)hint.push('ZIP 保存在文件或下载目录，解压后可查看。');
+    else if(autoDownload)hint.push('已请求下载 ZIP，请查看浏览器的下载列表。');
+    desc.textContent=hint.join(' ');
+    actions.replaceChildren();
+    if(failed.length)actions.append(button('primary','重试失败项','',run));
+    if(mobileShare)actions.append(shareButton(files,'分享全部文件'));
+    actions.append(button(mobileShare||failed.length?'secondary':'primary',autoDownload?'重新下载 ZIP':'下载 ZIP','download',()=>download(zip)));
+    if(phone&&!mobileShare&&canSendFiles([zip]))actions.append(shareButton([zip],'分享 ZIP'));
+    if(onWeChat&&$('original').getAttribute('href')){
+      actions.append(button('plain','复制笔记链接','clipboard',async()=>{
+        try{
+          await navigator.clipboard.writeText($('original').href);
+          toast('笔记链接已复制');
+        }catch{closeModal();input.focus();input.select();toast('已选中链接，请长按复制');}
+      }));
+    }
+    if(autoDownload)download(zip);
+  }
+  async function run(){
+    if(signal.aborted)return;
+    active();
+    const todo=entries.filter(e=>!e.file);
+    const update=()=>{
+      const done=completed();
+      const processed=done+entries.filter(e=>e.failed).length;
+      bar.value=processed/entries.length*.9;
+      title.textContent='正在下载 '+processed+' / '+entries.length+' 个文件';
+    };
+    todo.forEach(e=>e.failed=false);
+    update();
+    desc.textContent='按笔记顺序打包成一个 ZIP。请保持页面打开。';
+    // At most two pictures or one video at a time to limit phone memory use.
+    const photos=todo.filter(e=>!e.video), movies=todo.filter(e=>e.video);
+    async function worker(queue){
+      while(queue.length&&!signal.aborted){
+        const entry=queue.shift();
+        try{
+          const progress={set textContent(v){
+            if(!signal.aborted&&entry.video)desc.textContent=entry.label+' · '+v;
+          }};
+          entry.file=await getFile(note,entry.i,entry.video,signal,progress);
+        }catch{entry.failed=true;}
+        if(!signal.aborted)update();
+      }
+    }
+    await Promise.all([worker(photos),worker(photos)]);
+    await worker(movies);
+    if(signal.aborted)return;
+    const files=entries.map(e=>e.file).filter(Boolean);
+    const failed=entries.filter(e=>!e.file);
+    if(!files.length){
+      bar.hidden=true;
+      title.textContent='没有下载到可用文件';
+      desc.textContent='媒体地址可能已过期或当前网络无法访问。请重试，或关闭后重新解析笔记。';
+      actions.replaceChildren(button('primary','重试下载','',run));
+      return;
+    }
+    title.textContent='正在本机打包';
+    desc.textContent='准备 '+files.length+' 个文件…';
+    try{
+      const blob=await makeZip(files,n=>bar.value=.9+.1*n,signal);
+      if(signal.aborted)return;
+      const filename=baseFilename(note)+'_'+files.length+'个文件.zip';
+      const zip=new File([blob],filename,{type:'application/zip'});
+      showFiles(files,zip,failed);
+    }catch(e){
+      if(signal.aborted)return;
+      bar.hidden=true; title.textContent='无法创建 ZIP';
+      desc.textContent=e.message?.includes('ZIP32')?'文件总大小超过 ZIP 的 4 GB 限制，请逐项保存。':'请尝试逐项保存，或在电脑浏览器中打包。';
+      actions.replaceChildren();
+      if(canSendFiles(files))actions.append(shareButton(files,'分享全部文件'));
+      actions.append(button('secondary','返回笔记','',closeModal));
+    }
+  }
+  run();
+}
+$('saveAll').onclick=saveAll;
 
 </script>
 </body>
