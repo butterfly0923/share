@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f9faff">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://r.jina.ai https://api.microlink.io https://xhslink.com https://xhslink.cn https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; img-src data: blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; media-src blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://chayoneko.top/upload/xhs.php https://r.jina.ai https://api.microlink.io https://xhslink.com https://xhslink.cn https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; img-src data: blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; media-src blob: https://*.xhscdn.com https://*.rednotecdn.com https://*.xiaohongshu.com https://*.rednote.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>拾片 · 小红书笔记保存</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%235953eb'/%3E%3Cpath d='M8 26l8-10 7 7 5-5 5 8v4H8Z' fill='white'/%3E%3Ccircle cx='24' cy='12' r='3.5' fill='white'/%3E%3C/svg%3E">
 <style>
@@ -184,6 +184,9 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
  .batch-actions .plain{width:100%;flex-basis:100%}
 }
 @media(max-width:410px){
+ .privacy{flex-direction:column;gap:5px}
+ #routeHint{text-align:center;font-size:11px}
+ .route select{height:34px}
  .lead{display:none}
  #paste .icon{display:none}
 }
@@ -325,12 +328,14 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
     </form>
     <div class="privacy">
       <label class="route"><select id="route" aria-label="读取方式">
-        <option value="auto" selected>Microlink 优先</option>
+        <option value="hk-auto" selected>Chayoneko-HK 优先</option>
+        <option value="hk">仅 Chayoneko-HK</option>
+        <option value="auto">Microlink 优先</option>
         <option value="micro">仅 Microlink</option>
         <option value="direct">仅直连</option>
         <option value="jina">仅 Jina Reader</option>
       </select><svg class="icon"><use href="#next"/></svg></label>
-      <span id="routeHint">先用 Microlink 读取公开链接，失败或较慢时尝试直连和 Jina</span>
+      <span id="routeHint">先由香港服务器解析，失败时尝试 Microlink、直连和 Jina</span>
     </div>
     <div id="status" role="status" aria-live="polite" hidden></div>
   </section>
@@ -366,8 +371,8 @@ h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
     <h3>一键保存全部会得到什么？</h3>
     <p>本页按笔记顺序在本机打包为 ZIP，包含能读取的图片、视频和封面。实况照片会拆成静态图和视频。手机支持多文件分享时，也可以直接分享文件。若微信限制下载，请在系统浏览器中打开本页。</p>
     <h3>为什么没有读到完整内容？</h3>
-    <p>默认先用 <a href="https://microlink.io/" target="_blank" rel="noopener noreferrer">Microlink</a> 读取笔记。若读取失败、内容不完整或响应较慢，页面会依次尝试直连小红书和 <a href="https://jina.ai/reader/" target="_blank" rel="noopener noreferrer">Jina Reader</a>。使用第三方服务时，仅发送公开笔记链接，其余文案留在本机。服务可能缓存结果，也有使用次数限制。请勿输入私人链接。</p>
-    <p>可在输入框下方选择「仅直连」或指定服务。若需要登录或链接过期，请先确认原帖能公开打开。</p>
+    <p>默认由 Chayoneko-HK 读取公开笔记并解析图片和视频地址。若超时、失败或只读到分享预览，会依次尝试 <a href="https://microlink.io/" target="_blank" rel="noopener noreferrer">Microlink</a>、小红书直连和 <a href="https://jina.ai/reader/" target="_blank" rel="noopener noreferrer">Jina Reader</a>。选「仅 Chayoneko-HK」可关闭备用线路。</p>
+    <p>解析时只发送笔记链接，其余文案留在本机。链接可能出现在服务器的访问日志中。请仅使用公开笔记。图片和视频由浏览器从小红书加载。</p>
     <h3>导入本地网页</h3>
     <p>可将笔记详情页的完整 HTML 源码粘贴到输入框，或用 Ctrl + S / ⌘ + S 保存网页后导入。源码只在本机解析，预览和保存仍需访问小红书的媒体地址。</p>
     <button class="secondary" type="button" data-import>选择 HTML 文件</button>
@@ -674,7 +679,8 @@ async function resolveNote(){
     catch{clearResults();fail('无法显示这篇笔记的媒体，请重新解析或导入本地网页。',source);}
   }catch(e){
     if(job!==pageState.job) return;
-    const tip=$('route').value==='direct'?'浏览器可能不允许跨域读取，可切换为「Microlink 优先」或导入网页。':
+    const tip=$('route').value==='hk'?'仅使用香港服务器，未切换到备用线路。可手动选择「Microlink 优先」。':
+      $('route').value==='direct'?'浏览器可能不允许跨域读取，可切换为「Chayoneko-HK 优先」或导入网页。':
       '请确认笔记公开可见，尝试换网络或重新分享。';
     fail((e.detail||'未能读取笔记')+'。'+tip,source);
   }finally{
@@ -816,8 +822,10 @@ function render(note,source,route='本机导入'){
   window.scrollTo(0,0);
 }
 
-const routeNames={direct:'小红书直连',jina:'Jina Reader',micro:'Microlink'};
+const routeNames={hk:'Chayoneko-HK',direct:'小红书直连',jina:'Jina Reader',micro:'Microlink'};
 const hints={
+  'hk-auto':'先由香港服务器解析，失败时尝试 Microlink、直连和 Jina',
+  hk:'只由香港服务器解析公开链接，不启用备用线路',
   auto:'先用 Microlink 读取公开链接，失败或较慢时尝试直连和 Jina',
   direct:'只访问小红书，浏览器可能限制跨域读取',
   jina:'仅将公开笔记链接发给 Jina Reader，其余文案留在本机',
@@ -830,10 +838,37 @@ function updateRoute(){
 $('route').onchange=updateRoute;
 updateRoute();
 
+// Accept only validated media links. Never insert HTML from an API response.
+function fromHongKong(payload,source){
+  const note=payload?.note;
+  if(payload?.ok!==true||!note||!Array.isArray(note.items)||note.items.length>100||
+     !/^[a-f0-9]{24}$/i.test(note.id)||(source.id&&note.id!==source.id))throw Error('笔记信息不匹配');
+  const urls=values=>Array.isArray(values)?values.filter(v=>{
+    if(typeof v!=='string'||v.length>16384||/[\s\\]/.test(v))return false;
+    try{
+      const u=new URL(v);
+      return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&
+        /\.(?:xhscdn|rednotecdn|xiaohongshu|rednote)\.com$/i.test(u.hostname);
+    }catch{return false;}
+  }):[];
+  const items=note.items.map(it=>{
+    if(!['image','live','video'].includes(it?.kind))throw Error('媒体类型异常');
+    const images=urls(it.images),videos=urls(it.videos);
+    if(!images.length&&!videos.length)throw Error('媒体地址无效');
+    return {kind:it.kind,images,videos,width:+it.width||0,height:+it.height||0};
+  });
+  if(!items.length)throw Error('没读到公开媒体');
+  return {id:note.id,title:String(note.title||''),author:String(note.author||''),partial:!!note.partial,items};
+}
 async function readRoute(key,source,signal){
   const options={signal,credentials:'omit',referrerPolicy:'no-referrer'};
   let url=source.url;
-  if(key==='jina'){
+  if(key==='hk'){
+    options.referrerPolicy='origin';
+    options.cache='no-store';
+    options.redirect='error';
+    url='https://chayoneko.top/upload/xhs.php?'+new URLSearchParams({url:source.url});
+  }else if(key==='jina'){
     // Normal form encoding avoids a custom-header preflight on mobile.
     url='https://r.jina.ai/';
     options.method='POST';
@@ -845,6 +880,12 @@ async function readRoute(key,source,signal){
     });
   }
   const r=await fetch(url,options);
+  if(key==='hk'){
+    if(!r.ok)throw Error(({400:'链接格式不支持',403:'当前页面无权访问',422:'没读到公开笔记',
+      429:'请求较多，请稍后重试',502:'暂时无法连接小红书',503:'暂时不可用',504:'读取超时'})[r.status]||'HTTP '+r.status);
+    if(!r.headers.get('Content-Type')?.includes('application/json'))throw Error('响应格式异常');
+    return fromHongKong(await r.json(),source);
+  }
   if(!r.ok) throw Error(r.status===429?'已限流':r.status===403||r.status===401||r.status===451?'访问受限':'HTTP '+r.status);
   if(+r.headers.get('content-length')>12000000)throw Error('网页过大');
   let html=await r.text();
@@ -865,8 +906,9 @@ async function readRoute(key,source,signal){
 // alive until a complete result wins. An explicit route never contacts the others.
 function readPublic(source,job){
   const selected=$('route').value;
-  const auto=selected==='auto';
-  const keys=auto?['micro','direct','jina']:[selected];
+  const auto=selected==='hk-auto'||selected==='auto';
+  const keys=selected==='hk-auto'?['hk','micro','direct','jina']:
+    selected==='auto'?['micro','direct','jina']:[selected];
   const pending=new Map(), issues=new Map();
   return new Promise((resolve,reject)=>{
     let next=0, timer, best, finished=false;
@@ -895,8 +937,9 @@ function readPublic(source,job){
       const key=keys[next++];
       const c=new AbortController();
       pending.set(key,c);
-      const timeout=setTimeout(()=>c.abort(),auto&&key==='direct'?5000:18000);
-      if(next<keys.length)timer=setTimeout(start,key==='direct'?1200:5800);
+      const timeout=setTimeout(()=>c.abort(),key==='hk'?13000:auto&&key==='direct'?5000:18000);
+      // Wait for the HK request to conclude before disclosing a link to an external reader.
+      if(key!=='hk' && next<keys.length)timer=setTimeout(start,key==='direct'?1200:5800);
       announce();
       try{
         const note=await readRoute(key,source,c.signal);
